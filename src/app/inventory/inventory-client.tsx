@@ -64,7 +64,37 @@ function Row({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // 정보 수정용 상태
+  const [editing, setEditing] = useState(false);
+  const [eName, setEName] = useState(item.item_name);
+  const [eSize, setESize] = useState(item.ring_size ?? "");
+  const [eMaterial, setEMaterial] = useState(item.material ?? "");
+  const [eThreshold, setEThreshold] = useState(String(item.low_stock_threshold));
+  const [eNote, setENote] = useState(item.note ?? "");
+
   const low = item.quantity <= item.low_stock_threshold;
+
+  async function saveInfo() {
+    setError(null);
+    if (!eName.trim()) return setError("품목명을 입력하세요.");
+    const t = parseInt(eThreshold, 10);
+    setBusy(true);
+    const supabase = createClient();
+    const { error } = await supabase
+      .from("inventory")
+      .update({
+        item_name: eName.trim(),
+        ring_size: eSize.trim() || null,
+        material: eMaterial.trim() || null,
+        low_stock_threshold: isNaN(t) || t < 0 ? item.low_stock_threshold : t,
+        note: eNote.trim() || null,
+      })
+      .eq("id", item.id);
+    setBusy(false);
+    if (error) return setError(error.message);
+    setEditing(false);
+    onDone();
+  }
 
   async function apply() {
     setError(null);
@@ -123,13 +153,87 @@ function Row({
             <div className="text-[10px] text-muted">기준 {item.low_stock_threshold}</div>
           </div>
           <button
-            onClick={() => setOpen((v) => !v)}
+            onClick={() => {
+              setEditing((v) => !v);
+              setOpen(false);
+            }}
+            className="btn-ghost px-3 py-1.5"
+          >
+            수정
+          </button>
+          <button
+            onClick={() => {
+              setOpen((v) => !v);
+              setEditing(false);
+            }}
             className="btn-ghost px-3 py-1.5"
           >
             조정
           </button>
         </div>
       </div>
+
+      {editing && (
+        <div className="mt-3 space-y-2 border-t border-line pt-3">
+          <input
+            className={inputCls}
+            placeholder="품목명*"
+            value={eName}
+            onChange={(e) => setEName(e.target.value)}
+          />
+          <div className="flex flex-wrap gap-2">
+            <input
+              className={`${inputCls} min-w-[7rem] flex-1`}
+              placeholder="사이즈 (예: 13호)"
+              value={eSize}
+              onChange={(e) => setESize(e.target.value)}
+            />
+            <input
+              className={`${inputCls} min-w-[7rem] flex-1`}
+              placeholder="재질 (예: 은, 14k)"
+              value={eMaterial}
+              onChange={(e) => setEMaterial(e.target.value)}
+            />
+          </div>
+          <input
+            className={inputCls}
+            placeholder="비고 (선택)"
+            value={eNote}
+            onChange={(e) => setENote(e.target.value)}
+          />
+          <label className="flex items-center gap-2 text-sm text-muted">
+            소진임박 기준
+            <input
+              type="number"
+              min={0}
+              className={`${inputCls} w-24`}
+              value={eThreshold}
+              onChange={(e) => setEThreshold(e.target.value)}
+            />
+          </label>
+          {error && <p className="text-sm text-danger">{error}</p>}
+          <div className="flex gap-2">
+            <button onClick={saveInfo} disabled={busy} className="btn-primary px-4 py-1.5">
+              {busy ? "저장 중…" : "저장"}
+            </button>
+            <button
+              onClick={() => {
+                setEName(item.item_name);
+                setESize(item.ring_size ?? "");
+                setEMaterial(item.material ?? "");
+                setEThreshold(String(item.low_stock_threshold));
+                setENote(item.note ?? "");
+                setError(null);
+                setEditing(false);
+              }}
+              disabled={busy}
+              className="btn-ghost px-4 py-1.5"
+            >
+              취소
+            </button>
+          </div>
+        </div>
+      )}
 
       {open && (
         <div className="mt-3 space-y-2 border-t border-line pt-3">
