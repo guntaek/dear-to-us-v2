@@ -27,6 +27,7 @@ const CLASS_TIME_SLOTS: { value: string; label: string }[] = [
   "18:30",
   "19:30",
   "20:30",
+  "21:30",
 ].map((value) => {
   const [h, m] = value.split(":").map(Number);
   const ampm = h < 12 ? "오전" : "오후";
