@@ -86,6 +86,17 @@ function Row({
     onDone();
   }
 
+  async function removeItem() {
+    if (!confirm(`'${item.item_name}' 재고 항목을 삭제할까요? (변동 이력도 함께 삭제됩니다)`)) return;
+    setError(null);
+    setBusy(true);
+    const supabase = createClient();
+    const { error } = await supabase.from("inventory").delete().eq("id", item.id);
+    setBusy(false);
+    if (error) return setError(error.message);
+    onDone();
+  }
+
   return (
     <div className="card p-4">
       <div className="flex items-center justify-between gap-3">
@@ -155,6 +166,17 @@ function Row({
               {busy ? "적용 중…" : "적용"}
             </button>
           </div>
+          {isAdmin && (
+            <div className="flex justify-end">
+              <button
+                onClick={removeItem}
+                disabled={busy}
+                className="text-xs text-danger hover:brightness-90 disabled:opacity-50"
+              >
+                이 재고 항목 삭제
+              </button>
+            </div>
+          )}
           {error && <p className="text-sm text-danger">{error}</p>}
         </div>
       )}
