@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { formatWon } from "@/lib/format";
 import {
   PAYMENT_METHOD_LABEL,
   type Branch,
@@ -132,6 +133,10 @@ export default function SaleForm({ isAdmin, branchName, branches, inventory }: P
   }
 
   const inputCls = "input mt-1";
+
+  const amtNum = parseInt(amount, 10);
+  const customNum = customOrderOn ? parseInt(customOrder, 10) : 0;
+  const totalAmount = (isNaN(amtNum) ? 0 : amtNum) + (isNaN(customNum) ? 0 : customNum);
 
   return (
     <form onSubmit={handleSubmit} className="card space-y-4 p-5">
@@ -294,6 +299,12 @@ export default function SaleForm({ isAdmin, branchName, branches, inventory }: P
             </button>
           </div>
         )}
+      </div>
+
+      {/* 합계 */}
+      <div className="flex items-center justify-between rounded-xl bg-accent-soft px-4 py-3">
+        <span className="text-sm font-medium text-ink/80">합계</span>
+        <span className="text-lg font-semibold text-ink">{formatWon(totalAmount)}</span>
       </div>
 
       {/* 메모 */}
