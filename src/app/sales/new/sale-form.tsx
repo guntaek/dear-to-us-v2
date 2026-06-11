@@ -95,7 +95,7 @@ export default function SaleForm({ isAdmin, branchName, branches, inventory }: P
 
     if (isAdmin && !branchId) return setError("지점을 선택하세요.");
 
-    const amt = parseInt(amount, 10);
+    const amt = amount.trim() === "" ? 0 : parseInt(amount, 10);
     if (isNaN(amt) || amt < 0) return setError("클래스 비용을 올바르게 입력하세요.");
 
     const custom = customOrder.trim() === "" ? 0 : parseInt(customOrder, 10);
@@ -181,7 +181,7 @@ export default function SaleForm({ isAdmin, branchName, branches, inventory }: P
 
       {/* 클래스 비용 */}
       <div>
-        <label className="block text-sm font-medium text-ink/80">클래스 비용 (₩)</label>
+        <label className="block text-sm font-medium text-ink/80">클래스 비용 (₩, 선택)</label>
         <input
           type="number"
           inputMode="numeric"
