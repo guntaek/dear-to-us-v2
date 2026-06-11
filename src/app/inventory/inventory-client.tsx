@@ -1,0 +1,291 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
+import type { Branch, InventoryItem, StockChange } from "@/lib/types";
+
+type Props = {
+  isAdmin: boolean;
+  items: InventoryItem[];
+  branches: Branch[];
+};
+
+const inputCls =
+  "input";
+
+export default function InventoryClient({ isAdmin, items, branches }: Props) {
+  const router = useRouter();
+  const branchName = useMemo(() => {
+    const m = new Map(branches.map((b) => [b.id, b.name]));
+    return (id: string) => m.get(id) ?? "—";
+  }, [branches]);
+
+  return (
+    <div className="space-y-6">
+      <AddItem isAdmin={isAdmin} branches={branches} onDone={() => router.refresh()} />
+
+      <section className="space-y-2">
+        <h2 className="text-sm font-medium text-muted">재고 목록 ({items.length})</h2>
+        {items.length === 0 && (
+          <p className="rounded-lg border border-dashed border-neutral-300 p-6 text-center text-sm text-muted">
+            등록된 재고가 없습니다. 위에서 추가하세요.
+          </p>
+        )}
+        {items.map((item) => (
+          <Row
+            key={item.id}
+            item={item}
+            isAdmin={isAdmin}
+            branchName={branchName(item.branch_id)}
+            onDone={() => router.refresh()}
+          />
+        ))}
+      </section>
+    </div>
+  );
+}
+
+function Row({
+  item,
+  isAdmin,
+  branchName,
+  onDone,
+}: {
+  item: InventoryItem;
+  isAdmin: boolean;
+  branchName: string;
+  onDone: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [type, setType] = useState<StockChange>("in");
+  const [qty, setQty] = useState("1");
+  const [reason, setReason] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const low = item.quantity <= item.low_stock_threshold;
+
+  async function apply() {
+    setError(null);
+    const n = parseInt(qty, 10);
+    if (isNaN(n) || n < 0) return setError("수량을 올바르게 입력하세요.");
+    setBusy(true);
+    const supabase = createClient();
+    const { error } = await supabase.rpc("adjust_stock", {
+      p_inventory_id: item.id,
+      p_change_type: type,
+      p_quantity: n,
+      p_reason: reason.trim() || null,
+    });
+    setBusy(false);
+    if (error) return setError(error.message);
+    setOpen(false);
+    setQty("1");
+    setReason("");
+    onDone();
+  }
+
+  return (
+    <div className="card p-4">
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <span className="truncate font-medium text-ink">{item.item_name}</span>
+            {low && (
+              <span className="badge bg-amber-100 text-amber-700">
+                소진 임박
+              </span>
+            )}
+          </div>
+          <div className="mt-0.5 text-xs text-muted">
+            {isAdmin && <span>{branchName} · </span>}
+            {item.ring_size || "사이즈 -"} · {item.material || "재질 -"}
+            {item.note ? ` · ${item.note}` : ""}
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          <div className="text-right">
+            <div className={`text-lg font-semibold ${low ? "text-amber-600" : "text-ink"}`}>
+              {item.quantity}
+            </div>
+            <div className="text-[10px] text-muted">기준 {item.low_stock_threshold}</div>
+          </div>
+          <button
+            onClick={() => setOpen((v) => !v)}
+            className="btn-ghost px-3 py-1.5"
+          >
+            조정
+          </button>
+        </div>
+      </div>
+
+      {open && (
+        <div className="mt-3 space-y-2 border-t border-line pt-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              value={type}
+              onChange={(e) => setType(e.target.value as StockChange)}
+              className={inputCls}
+            >
+              <option value="in">입고 (+)</option>
+              <option value="out">출고 (−)</option>
+              <option value="adjust">실사조정 (목표수량)</option>
+            </select>
+            <input
+              type="number"
+              min={0}
+              value={qty}
+              onChange={(e) => setQty(e.target.value)}
+              className={`${inputCls} w-24`}
+              placeholder={type === "adjust" ? "목표 수량" : "수량"}
+            />
+            <input
+              type="text"
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              className={`${inputCls} min-w-[8rem] flex-1`}
+              placeholder="사유 (선택)"
+            />
+            <button
+              onClick={apply}
+              disabled={busy}
+              className="btn-primary"
+            >
+              {busy ? "적용 중…" : "적용"}
+            </button>
+          </div>
+          {error && <p className="text-sm text-danger">{error}</p>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function AddItem({
+  isAdmin,
+  branches,
+  onDone,
+}: {
+  isAdmin: boolean;
+  branches: Branch[];
+  onDone: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [branchId, setBranchId] = useState("");
+  const [name, setName] = useState("");
+  const [size, setSize] = useState("");
+  const [material, setMaterial] = useState("");
+  const [qty, setQty] = useState("0");
+  const [threshold, setThreshold] = useState("2");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // 직원은 지점이 하나(자기 지점)뿐 — branches 에 그 지점만 옴
+  const effectiveBranch = isAdmin ? branchId : branches[0]?.id ?? "";
+
+  async function submit() {
+    setError(null);
+    if (!effectiveBranch) return setError("지점을 선택하세요.");
+    if (!name.trim()) return setError("품목명을 입력하세요.");
+    const q = parseInt(qty, 10);
+    const t = parseInt(threshold, 10);
+    if (isNaN(q) || q < 0) return setError("수량을 올바르게 입력하세요.");
+
+    setBusy(true);
+    const supabase = createClient();
+    const { error } = await supabase.from("inventory").insert({
+      branch_id: effectiveBranch,
+      item_name: name.trim(),
+      ring_size: size.trim() || null,
+      material: material.trim() || null,
+      quantity: q,
+      low_stock_threshold: isNaN(t) ? 2 : t,
+    });
+    setBusy(false);
+    if (error) return setError(error.message);
+    setName("");
+    setSize("");
+    setMaterial("");
+    setQty("0");
+    setThreshold("2");
+    setOpen(false);
+    onDone();
+  }
+
+  return (
+    <section className="card p-4">
+      <button
+        onClick={() => setOpen((v) => !v)}
+        className="text-sm font-medium text-ink"
+      >
+        {open ? "− 새 재고 추가 닫기" : "+ 새 재고 추가"}
+      </button>
+
+      {open && (
+        <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {isAdmin && (
+            <select
+              value={branchId}
+              onChange={(e) => setBranchId(e.target.value)}
+              className={`${inputCls} sm:col-span-2`}
+            >
+              <option value="">지점 선택</option>
+              {branches.map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.name}
+                </option>
+              ))}
+            </select>
+          )}
+          <input
+            className={`${inputCls} sm:col-span-2`}
+            placeholder="품목명 (예: 심플 라인 반지)"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+          <input
+            className={inputCls}
+            placeholder="사이즈 (예: 13호)"
+            value={size}
+            onChange={(e) => setSize(e.target.value)}
+          />
+          <input
+            className={inputCls}
+            placeholder="재질 (예: 은, 14k)"
+            value={material}
+            onChange={(e) => setMaterial(e.target.value)}
+          />
+          <label className="flex items-center gap-2 text-sm text-muted">
+            초기수량
+            <input
+              type="number"
+              min={0}
+              className={`${inputCls} w-24`}
+              value={qty}
+              onChange={(e) => setQty(e.target.value)}
+            />
+          </label>
+          <label className="flex items-center gap-2 text-sm text-muted">
+            소진임박 기준
+            <input
+              type="number"
+              min={0}
+              className={`${inputCls} w-24`}
+              value={threshold}
+              onChange={(e) => setThreshold(e.target.value)}
+            />
+          </label>
+          {error && <p className="text-sm text-danger sm:col-span-2">{error}</p>}
+          <button
+            onClick={submit}
+            disabled={busy}
+            className="btn-primary sm:col-span-2"
+          >
+            {busy ? "추가 중…" : "재고 추가"}
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}

@@ -30,8 +30,12 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# env files (실제 키가 든 .env.local 등은 제외, 템플릿(.example)은 커밋 허용)
 .env*
+!.env*.example
+
+# 로컬 전용 에디터/하네스 설정
+.claude/settings.local.json
 
 # vercel
 .vercel
