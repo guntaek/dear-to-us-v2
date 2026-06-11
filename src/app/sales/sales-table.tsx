@@ -63,10 +63,13 @@ export default function SalesTable({ rows, branchNames, staffNames }: Props) {
                 {branchNames[r.branch_id] ?? "—"}
               </td>
               <td className="whitespace-nowrap px-3 py-2 text-right font-medium text-ink">
-                {formatWon(r.amount + r.custom_order_amount)}
-                {r.custom_order_amount > 0 && (
+                {formatWon(r.amount + r.custom_order_amount + r.reservation_amount)}
+                {(r.custom_order_amount > 0 || r.reservation_amount > 0) && (
                   <span className="block text-xs font-normal text-muted">
-                    제작 {formatWon(r.custom_order_amount)} 포함
+                    {r.custom_order_amount > 0 && `제작 ${formatWon(r.custom_order_amount)}`}
+                    {r.custom_order_amount > 0 && r.reservation_amount > 0 && " · "}
+                    {r.reservation_amount > 0 && `예약 ${formatWon(r.reservation_amount)}`}
+                    {" 포함"}
                   </span>
                 )}
               </td>

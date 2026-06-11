@@ -37,6 +37,9 @@ yarn-error.log*
 # 로컬 전용 에디터/하네스 설정
 .claude/settings.local.json
 
+# CI 워크플로는 GitHub 웹에서 추가(워크플로 권한 이슈 회피). 로컬 푸시에서 제외.
+.github/workflows/ci.yml
+
 # vercel
 .vercel
 

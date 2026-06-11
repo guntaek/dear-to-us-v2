@@ -49,8 +49,8 @@ export default function SaleForm({ isAdmin, branchName, branches, inventory }: P
   const [soldAt, setSoldAt] = useState<string>(todayStr());
   const [classTime, setClassTime] = useState<string>("");
   const [amount, setAmount] = useState("");
-  const [customOrderOn, setCustomOrderOn] = useState(false);
   const [customOrder, setCustomOrder] = useState("");
+  const [reservation, setReservation] = useState("");
   const [payment, setPayment] = useState<PaymentMethod>("card");
   const [useStock, setUseStock] = useState(false);
   const [stockLines, setStockLines] = useState<StockLine[]>([{ inventoryId: "", qty: "1" }]);
@@ -80,8 +80,8 @@ export default function SaleForm({ isAdmin, branchName, branches, inventory }: P
   function resetForm() {
     setClassTime("");
     setAmount("");
-    setCustomOrderOn(false);
     setCustomOrder("");
+    setReservation("");
     setUseStock(false);
     setStockLines([{ inventoryId: "", qty: "1" }]);
     setMemo("");
@@ -98,11 +98,11 @@ export default function SaleForm({ isAdmin, branchName, branches, inventory }: P
     const amt = parseInt(amount, 10);
     if (isNaN(amt) || amt < 0) return setError("클래스 비용을 올바르게 입력하세요.");
 
-    let custom = 0;
-    if (customOrderOn) {
-      custom = customOrder.trim() === "" ? 0 : parseInt(customOrder, 10);
-      if (isNaN(custom) || custom < 0) return setError("주문 제작 비용을 올바르게 입력하세요.");
-    }
+    const custom = customOrder.trim() === "" ? 0 : parseInt(customOrder, 10);
+    if (isNaN(custom) || custom < 0) return setError("주문 제작 비용을 올바르게 입력하세요.");
+
+    const reserve = reservation.trim() === "" ? 0 : parseInt(reservation, 10);
+    if (isNaN(reserve) || reserve < 0) return setError("예약 신청 비용을 올바르게 입력하세요.");
 
     let stockItems: { inventory_id: string; qty: number }[] = [];
     if (useStock) {
@@ -122,6 +122,7 @@ export default function SaleForm({ isAdmin, branchName, branches, inventory }: P
       p_memo: memo.trim() || null,
       p_branch_id: isAdmin ? branchId : null,
       p_custom_order_amount: custom,
+      p_reservation_amount: reserve,
       p_stock_items: stockItems,
     });
     setLoading(false);
@@ -191,31 +192,30 @@ export default function SaleForm({ isAdmin, branchName, branches, inventory }: P
         />
       </div>
 
-      {/* 주문 제작 비용 (토글) */}
-      <div className="rounded-lg bg-bg p-3">
-        <label className="flex items-center gap-2 text-sm font-medium text-ink/80">
-          <input
-            type="checkbox"
-            checked={customOrderOn}
-            onChange={(e) => {
-              setCustomOrderOn(e.target.checked);
-              if (!e.target.checked) setCustomOrder("");
-            }}
-          />
-          주문 제작 비용 추가
-        </label>
-        {customOrderOn && (
-          <input
-            type="number"
-            inputMode="numeric"
-            min={0}
-            value={customOrder}
-            onChange={(e) => setCustomOrder(e.target.value)}
-            placeholder="제작 비용 (₩)"
-            className={inputCls}
-            autoFocus
-          />
-        )}
+      {/* 주문 제작 비용 */}
+      <div>
+        <label className="block text-sm font-medium text-ink/80">주문 제작 비용 (₩, 선택)</label>
+        <input
+          type="number"
+          inputMode="numeric"
+          min={0}
+          value={customOrder}
+          onChange={(e) => setCustomOrder(e.target.value)}
+          className={inputCls}
+        />
+      </div>
+
+      {/* 예약 신청 비용 */}
+      <div>
+        <label className="block text-sm font-medium text-ink/80">예약 신청 비용 (₩, 선택)</label>
+        <input
+          type="number"
+          inputMode="numeric"
+          min={0}
+          value={reservation}
+          onChange={(e) => setReservation(e.target.value)}
+          className={inputCls}
+        />
       </div>
 
       {/* 결제수단 */}
