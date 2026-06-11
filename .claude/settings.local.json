@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ls -la)",
+      "Bash(node -v)",
+      "Bash(npm -v)",
+      "Bash(npx --yes create-next-app@latest . --ts --tailwind --app --eslint --src-dir --import-alias \"@/*\" --use-npm --no-turbopack --skip-install --yes)",
+      "Read(//c/Users/rlarj/Desktop/WorkSpace/**)",
+      "Bash(mkdir -p _dtu_stash)",
+      "Bash(mv \"dear-to-us/prompt.md\" _dtu_stash/)",
+      "Bash(mv \"dear-to-us/docs\" _dtu_stash/)"
+    ]
+  }
+}
