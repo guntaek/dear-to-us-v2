@@ -1,5 +1,8 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+<!-- 반지 공방 매출/재고 관리 시스템 (dear-to-us-v2) -->
+
+
 ## Getting Started
 
 First, run the development server:
