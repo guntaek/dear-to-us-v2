@@ -15,19 +15,24 @@ function todayStr() {
   return new Date(d.getTime() - tz).toISOString().slice(0, 10);
 }
 
-// 수업 시간대 슬롯: 오전 11:00 ~ 오후 8:30, 30분 단위
-const CLASS_TIME_SLOTS: { value: string; label: string }[] = (() => {
-  const pad = (n: number) => String(n).padStart(2, "0");
-  const out: { value: string; label: string }[] = [];
-  for (let t = 11 * 60; t <= 20 * 60 + 30; t += 30) {
-    const h = Math.floor(t / 60);
-    const m = t % 60;
-    const ampm = h < 12 ? "오전" : "오후";
-    const dh = h % 12 === 0 ? 12 : h % 12;
-    out.push({ value: `${pad(h)}:${pad(m)}`, label: `${ampm} ${dh}:${pad(m)}` });
-  }
-  return out;
-})();
+// 수업 시간대 슬롯 (고정 목록)
+const CLASS_TIME_SLOTS: { value: string; label: string }[] = [
+  "11:00",
+  "12:00",
+  "13:30",
+  "14:30",
+  "15:30",
+  "16:30",
+  "17:30",
+  "18:30",
+  "19:30",
+  "20:30",
+].map((value) => {
+  const [h, m] = value.split(":").map(Number);
+  const ampm = h < 12 ? "오전" : "오후";
+  const dh = h % 12 === 0 ? 12 : h % 12;
+  return { value, label: `${ampm} ${dh}:${String(m).padStart(2, "0")}` };
+});
 
 type StockLine = { inventoryId: string; qty: string };
 
