@@ -181,7 +181,7 @@ export default function SaleForm({ isAdmin, branchName, branches, inventory }: P
 
       {/* 클래스 비용 */}
       <div>
-        <label className="block text-sm font-medium text-ink/80">클래스 비용 (₩, 선택)</label>
+        <label className="block text-sm font-medium text-ink/80">클래스 비용 (₩)</label>
         <input
           type="number"
           inputMode="numeric"
@@ -194,7 +194,7 @@ export default function SaleForm({ isAdmin, branchName, branches, inventory }: P
 
       {/* 주문 제작 비용 */}
       <div>
-        <label className="block text-sm font-medium text-ink/80">주문 제작 비용 (₩, 선택)</label>
+        <label className="block text-sm font-medium text-ink/80">주문 제작 비용 (₩)</label>
         <input
           type="number"
           inputMode="numeric"
@@ -207,7 +207,7 @@ export default function SaleForm({ isAdmin, branchName, branches, inventory }: P
 
       {/* 예약 신청 비용 */}
       <div>
-        <label className="block text-sm font-medium text-ink/80">예약 신청 비용 (₩, 선택)</label>
+        <label className="block text-sm font-medium text-ink/80">예약 신청 비용 (₩)</label>
         <input
           type="number"
           inputMode="numeric"
