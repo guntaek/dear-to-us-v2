@@ -35,6 +35,16 @@ const CLASS_TIME_SLOTS: { value: string; label: string }[] = [
   return { value, label: `${ampm} ${dh}:${String(m).padStart(2, "0")}` };
 });
 
+// 숫자 입력에 천 단위 콤마 표시 / 콤마 제거 후 정수 파싱
+function withCommas(v: string): string {
+  const digits = v.replace(/[^\d]/g, "");
+  return digits === "" ? "" : Number(digits).toLocaleString("ko-KR");
+}
+function parseAmount(v: string): number {
+  const digits = v.replace(/[^\d]/g, "");
+  return digits === "" ? 0 : parseInt(digits, 10);
+}
+
 type StockLine = { inventoryId: string; qty: string };
 
 type Props = {
@@ -95,14 +105,9 @@ export default function SaleForm({ isAdmin, branchName, branches, inventory }: P
 
     if (isAdmin && !branchId) return setError("지점을 선택하세요.");
 
-    const amt = amount.trim() === "" ? 0 : parseInt(amount, 10);
-    if (isNaN(amt) || amt < 0) return setError("클래스 비용을 올바르게 입력하세요.");
-
-    const custom = customOrder.trim() === "" ? 0 : parseInt(customOrder, 10);
-    if (isNaN(custom) || custom < 0) return setError("주문 제작 비용을 올바르게 입력하세요.");
-
-    const reserve = reservation.trim() === "" ? 0 : parseInt(reservation, 10);
-    if (isNaN(reserve) || reserve < 0) return setError("예약 신청 비용을 올바르게 입력하세요.");
+    const amt = parseAmount(amount);
+    const custom = parseAmount(customOrder);
+    const reserve = parseAmount(reservation);
 
     let stockItems: { inventory_id: string; qty: number }[] = [];
     if (useStock) {
@@ -183,11 +188,10 @@ export default function SaleForm({ isAdmin, branchName, branches, inventory }: P
       <div>
         <label className="block text-sm font-medium text-ink/80">클래스 비용 (₩)</label>
         <input
-          type="number"
+          type="text"
           inputMode="numeric"
-          min={0}
           value={amount}
-          onChange={(e) => setAmount(e.target.value)}
+          onChange={(e) => setAmount(withCommas(e.target.value))}
           className={inputCls}
         />
       </div>
@@ -196,11 +200,10 @@ export default function SaleForm({ isAdmin, branchName, branches, inventory }: P
       <div>
         <label className="block text-sm font-medium text-ink/80">주문 제작 비용 (₩)</label>
         <input
-          type="number"
+          type="text"
           inputMode="numeric"
-          min={0}
           value={customOrder}
-          onChange={(e) => setCustomOrder(e.target.value)}
+          onChange={(e) => setCustomOrder(withCommas(e.target.value))}
           className={inputCls}
         />
       </div>
@@ -209,11 +212,10 @@ export default function SaleForm({ isAdmin, branchName, branches, inventory }: P
       <div>
         <label className="block text-sm font-medium text-ink/80">예약 신청 비용 (₩)</label>
         <input
-          type="number"
+          type="text"
           inputMode="numeric"
-          min={0}
           value={reservation}
-          onChange={(e) => setReservation(e.target.value)}
+          onChange={(e) => setReservation(withCommas(e.target.value))}
           className={inputCls}
         />
       </div>
