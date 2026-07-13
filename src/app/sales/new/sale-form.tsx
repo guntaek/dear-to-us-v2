@@ -62,6 +62,7 @@ export default function SaleForm({ isAdmin, branchName, branches, inventory }: P
   const [amount, setAmount] = useState("");
   const [customOrder, setCustomOrder] = useState("");
   const [reservation, setReservation] = useState("");
+  const [asFee, setAsFee] = useState("");
   const [payment, setPayment] = useState<PaymentMethod>("card");
   const [useStock, setUseStock] = useState(false);
   const [stockLines, setStockLines] = useState<StockLine[]>([{ inventoryId: "", qty: "1" }]);
@@ -93,6 +94,7 @@ export default function SaleForm({ isAdmin, branchName, branches, inventory }: P
     setAmount("");
     setCustomOrder("");
     setReservation("");
+    setAsFee("");
     setUseStock(false);
     setStockLines([{ inventoryId: "", qty: "1" }]);
     setMemo("");
@@ -109,6 +111,7 @@ export default function SaleForm({ isAdmin, branchName, branches, inventory }: P
     const amt = parseAmount(amount);
     const custom = parseAmount(customOrder);
     const reserve = parseAmount(reservation);
+    const asAmt = parseAmount(asFee);
 
     let stockItems: { inventory_id: string; qty: number }[] = [];
     if (useStock) {
@@ -129,6 +132,7 @@ export default function SaleForm({ isAdmin, branchName, branches, inventory }: P
       p_branch_id: isAdmin ? branchId : null,
       p_custom_order_amount: custom,
       p_reservation_amount: reserve,
+      p_as_amount: asAmt,
       p_stock_items: stockItems,
     });
     setLoading(false);
@@ -217,6 +221,18 @@ export default function SaleForm({ isAdmin, branchName, branches, inventory }: P
           inputMode="numeric"
           value={reservation}
           onChange={(e) => setReservation(withCommas(e.target.value))}
+          className={inputCls}
+        />
+      </div>
+
+      {/* A/S 비용 */}
+      <div>
+        <label className="block text-sm font-medium text-ink/80">A/S 비용 (₩)</label>
+        <input
+          type="text"
+          inputMode="numeric"
+          value={asFee}
+          onChange={(e) => setAsFee(withCommas(e.target.value))}
           className={inputCls}
         />
       </div>

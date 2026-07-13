@@ -41,6 +41,7 @@ export type Sale = {
   amount: number;
   custom_order_amount: number;
   reservation_amount: number;
+  as_amount: number;
   quantity: number;
   payment_method: PaymentMethod;
   staff_id: string;
@@ -95,6 +96,7 @@ export type Database = {
           p_custom_order_amount?: number;
           p_stock_items?: { inventory_id: string; qty: number }[];
           p_reservation_amount?: number;
+          p_as_amount?: number;
         };
         Returns: string;
       };
@@ -132,6 +134,7 @@ export type Database = {
           p_amount?: number | null;
           p_custom_order_amount?: number | null;
           p_reservation_amount?: number | null;
+          p_as_amount?: number | null;
         };
         Returns: undefined;
       };

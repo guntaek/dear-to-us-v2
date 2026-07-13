@@ -63,12 +63,16 @@ export default function SalesTable({ rows, branchNames, staffNames }: Props) {
                 {branchNames[r.branch_id] ?? "—"}
               </td>
               <td className="whitespace-nowrap px-3 py-2 text-right font-medium text-ink">
-                {formatWon(r.amount + r.custom_order_amount + r.reservation_amount)}
-                {(r.custom_order_amount > 0 || r.reservation_amount > 0) && (
+                {formatWon(r.amount + r.custom_order_amount + r.reservation_amount + r.as_amount)}
+                {(r.custom_order_amount > 0 || r.reservation_amount > 0 || r.as_amount > 0) && (
                   <span className="block text-xs font-normal text-muted">
-                    {r.custom_order_amount > 0 && `제작 ${formatWon(r.custom_order_amount)}`}
-                    {r.custom_order_amount > 0 && r.reservation_amount > 0 && " · "}
-                    {r.reservation_amount > 0 && `예약 ${formatWon(r.reservation_amount)}`}
+                    {[
+                      r.custom_order_amount > 0 ? `제작 ${formatWon(r.custom_order_amount)}` : null,
+                      r.reservation_amount > 0 ? `예약 ${formatWon(r.reservation_amount)}` : null,
+                      r.as_amount > 0 ? `A/S ${formatWon(r.as_amount)}` : null,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
                     {" 포함"}
                   </span>
                 )}

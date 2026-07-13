@@ -24,7 +24,8 @@ export default async function DashboardPage() {
   const branchList = (branches as Branch[]) ?? [];
   const items = (inventory as InventoryItem[]) ?? [];
 
-  const amount = (r: Sale) => r.amount + r.custom_order_amount + r.reservation_amount;
+  const amount = (r: Sale) =>
+    r.amount + r.custom_order_amount + r.reservation_amount + r.as_amount;
   const monthTotal = sales.reduce((s, r) => s + amount(r), 0);
   const todayTotal = sales.filter((r) => r.sold_at === today).reduce((s, r) => s + amount(r), 0);
 

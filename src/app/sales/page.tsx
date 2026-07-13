@@ -58,7 +58,8 @@ export default async function SalesPage({ searchParams }: { searchParams: Search
   );
 
   // 집계
-  const saleTotal = (r: Sale) => r.amount + r.custom_order_amount + r.reservation_amount;
+  const saleTotal = (r: Sale) =>
+    r.amount + r.custom_order_amount + r.reservation_amount + r.as_amount;
   const total = rows.reduce((s, r) => s + saleTotal(r), 0);
   const byPayment = rows.reduce<Record<string, number>>((acc, r) => {
     acc[r.payment_method] = (acc[r.payment_method] ?? 0) + saleTotal(r);

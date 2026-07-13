@@ -112,6 +112,7 @@ function MyRow({ row, onDone }: { row: MySale; onDone: () => void }) {
   const [amount, setAmount] = useState("");
   const [customOrder, setCustomOrder] = useState("");
   const [reservation, setReservation] = useState("");
+  const [asFee, setAsFee] = useState("");
 
   function resetEdit() {
     setSoldAt(row.sold_at);
@@ -121,6 +122,7 @@ function MyRow({ row, onDone }: { row: MySale; onDone: () => void }) {
     setAmount("");
     setCustomOrder("");
     setReservation("");
+    setAsFee("");
     setError(null);
     setEditing(false);
   }
@@ -143,6 +145,7 @@ function MyRow({ row, onDone }: { row: MySale; onDone: () => void }) {
       p_amount: toNullableAmount(amount),
       p_custom_order_amount: toNullableAmount(customOrder),
       p_reservation_amount: toNullableAmount(reservation),
+      p_as_amount: toNullableAmount(asFee),
     });
     setBusy(false);
     if (error) return setError(error.message);
@@ -196,10 +199,11 @@ function MyRow({ row, onDone }: { row: MySale; onDone: () => void }) {
         {/* 금액 변경(선택) — 비워두면 기존 금액 유지, 화면엔 기존값 표시 안 함 */}
         <div className="rounded-lg bg-bg p-3">
           <p className="mb-1 text-xs text-muted">금액은 변경할 때만 입력하세요. 비워두면 그대로 유지됩니다.</p>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <input inputMode="numeric" value={amount} onChange={(e) => setAmount(withCommas(e.target.value))} placeholder="클래스 비용" className={amountCls} />
             <input inputMode="numeric" value={customOrder} onChange={(e) => setCustomOrder(withCommas(e.target.value))} placeholder="주문 제작 비용" className={amountCls} />
             <input inputMode="numeric" value={reservation} onChange={(e) => setReservation(withCommas(e.target.value))} placeholder="예약 신청 비용" className={amountCls} />
+            <input inputMode="numeric" value={asFee} onChange={(e) => setAsFee(withCommas(e.target.value))} placeholder="A/S 비용" className={amountCls} />
           </div>
         </div>
 
