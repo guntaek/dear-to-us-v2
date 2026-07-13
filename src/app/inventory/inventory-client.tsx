@@ -16,23 +16,50 @@ const inputCls =
 
 export default function InventoryClient({ isAdmin, items, branches }: Props) {
   const router = useRouter();
+  const [branchFilter, setBranchFilter] = useState("");
+
   const branchName = useMemo(() => {
     const m = new Map(branches.map((b) => [b.id, b.name]));
     return (id: string) => m.get(id) ?? "—";
   }, [branches]);
 
+  // 관리자는 지점 필터 적용, 직원은 원래 자기 지점만 옴
+  const shown = useMemo(
+    () => (isAdmin && branchFilter ? items.filter((i) => i.branch_id === branchFilter) : items),
+    [isAdmin, branchFilter, items],
+  );
+
   return (
     <div className="space-y-6">
       <AddItem isAdmin={isAdmin} branches={branches} onDone={() => router.refresh()} />
 
+      {/* 지점 필터 (관리자 전용) */}
+      {isAdmin && (
+        <div>
+          <label className="mb-1 block text-sm font-medium text-ink/80">지점</label>
+          <select
+            value={branchFilter}
+            onChange={(e) => setBranchFilter(e.target.value)}
+            className="input"
+          >
+            <option value="">전체 지점</option>
+            {branches.map((b) => (
+              <option key={b.id} value={b.id}>
+                {b.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+
       <section className="space-y-2">
-        <h2 className="text-sm font-medium text-muted">재고 목록 ({items.length})</h2>
-        {items.length === 0 && (
-          <p className="rounded-lg border border-dashed border-neutral-300 p-6 text-center text-sm text-muted">
-            등록된 재고가 없습니다. 위에서 추가하세요.
+        <h2 className="text-sm font-medium text-muted">재고 목록 ({shown.length})</h2>
+        {shown.length === 0 && (
+          <p className="rounded-lg border border-dashed border-line p-6 text-center text-sm text-muted">
+            {isAdmin && branchFilter ? "이 지점에 등록된 재고가 없습니다." : "등록된 재고가 없습니다. 위에서 추가하세요."}
           </p>
         )}
-        {items.map((item) => (
+        {shown.map((item) => (
           <Row
             key={item.id}
             item={item}
