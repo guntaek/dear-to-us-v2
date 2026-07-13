@@ -260,7 +260,7 @@ export default function SaleForm({ isAdmin, branchName, branches, inventory }: P
               if (e.target.checked) setStockLines([{ inventoryId: "", qty: "1" }]);
             }}
           />
-          당일 수령 — 완성 반지 재고에서 차감
+          재고 반지 사용 — 재고에서 차감
         </label>
 
         {useStock && (
