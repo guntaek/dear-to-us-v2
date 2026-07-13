@@ -46,6 +46,7 @@ export default async function HomePage() {
 
   const staffLinks = [
     { href: "/sales/new", icon: "newSale", title: "판매 등록", desc: "원데이 클래스·반지 판매 입력" },
+    { href: "/sales/mine", icon: "sales", title: "내 판매 내역", desc: "내가 등록한 판매 확인·수정" },
     { href: "/inventory", icon: "inventory", title: "재고 관리", desc: "완성 반지 재고 조회·조정" },
   ];
 

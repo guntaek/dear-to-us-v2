@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -306,9 +307,12 @@ export default function SaleForm({ isAdmin, branchName, branches, inventory }: P
 
       {error && <p className="text-sm text-danger">{error}</p>}
       {done && (
-        <p className="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-700">
-          등록되었습니다. 계속 입력할 수 있습니다.
-        </p>
+        <div className="flex items-center justify-between gap-2 rounded-lg bg-green-50 px-3 py-2 text-sm text-green-700">
+          <span>등록되었습니다. 계속 입력할 수 있습니다.</span>
+          <Link href="/sales/mine" className="shrink-0 font-medium underline">
+            내 판매 내역
+          </Link>
+        </div>
       )}
 
       <button

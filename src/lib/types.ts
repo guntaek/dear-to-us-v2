@@ -107,6 +107,34 @@ export type Database = {
         };
         Returns: undefined;
       };
+      my_sales: {
+        Args: { p_from?: string; p_to?: string };
+        Returns: {
+          id: string;
+          sold_at: string;
+          class_time: string | null;
+          payment_method: PaymentMethod;
+          memo: string | null;
+          created_at: string;
+        }[];
+      };
+      delete_my_sale: {
+        Args: { p_sale_id: string };
+        Returns: undefined;
+      };
+      update_my_sale: {
+        Args: {
+          p_sale_id: string;
+          p_sold_at: string;
+          p_class_time: string | null;
+          p_payment_method: PaymentMethod;
+          p_memo: string | null;
+          p_amount?: number | null;
+          p_custom_order_amount?: number | null;
+          p_reservation_amount?: number | null;
+        };
+        Returns: undefined;
+      };
     };
     Enums: {
       user_role: UserRole;
