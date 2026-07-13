@@ -117,6 +117,10 @@ export type Database = {
           class_time: string | null;
           payment_method: PaymentMethod;
           memo: string | null;
+          amount: number;
+          custom_order_amount: number;
+          reservation_amount: number;
+          as_amount: number;
           created_at: string;
         }[];
       };

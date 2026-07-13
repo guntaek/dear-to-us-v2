@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { formatWon } from "@/lib/format";
 import { PAYMENT_METHOD_LABEL, type PaymentMethod } from "@/lib/types";
 
 type MySale = {
@@ -10,8 +11,16 @@ type MySale = {
   class_time: string | null;
   payment_method: PaymentMethod;
   memo: string | null;
+  amount: number;
+  custom_order_amount: number;
+  reservation_amount: number;
+  as_amount: number;
   created_at: string;
 };
+
+function saleTotal(r: MySale): number {
+  return r.amount + r.custom_order_amount + r.reservation_amount + r.as_amount;
+}
 
 // 수업 시간대 슬롯 (판매 등록과 동일)
 const CLASS_TIME_SLOTS = [
@@ -95,7 +104,7 @@ export default function MineClient() {
         ))}
       </section>
 
-      <p className="text-xs text-muted">※ 매출 금액은 보안상 표시되지 않습니다.</p>
+      <p className="text-xs text-muted">※ 본인이 등록한 판매만 표시됩니다.</p>
     </div>
   );
 }
@@ -105,31 +114,33 @@ function MyRow({ row, onDone }: { row: MySale; onDone: () => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const initAmount = (n: number) => (n ? withCommas(String(n)) : "");
+
   const [soldAt, setSoldAt] = useState(row.sold_at);
   const [classTime, setClassTime] = useState(row.class_time ? row.class_time.slice(0, 5) : "");
   const [payment, setPayment] = useState<PaymentMethod>(row.payment_method);
   const [memo, setMemo] = useState(row.memo ?? "");
-  const [amount, setAmount] = useState("");
-  const [customOrder, setCustomOrder] = useState("");
-  const [reservation, setReservation] = useState("");
-  const [asFee, setAsFee] = useState("");
+  const [amount, setAmount] = useState(initAmount(row.amount));
+  const [customOrder, setCustomOrder] = useState(initAmount(row.custom_order_amount));
+  const [reservation, setReservation] = useState(initAmount(row.reservation_amount));
+  const [asFee, setAsFee] = useState(initAmount(row.as_amount));
 
   function resetEdit() {
     setSoldAt(row.sold_at);
     setClassTime(row.class_time ? row.class_time.slice(0, 5) : "");
     setPayment(row.payment_method);
     setMemo(row.memo ?? "");
-    setAmount("");
-    setCustomOrder("");
-    setReservation("");
-    setAsFee("");
+    setAmount(initAmount(row.amount));
+    setCustomOrder(initAmount(row.custom_order_amount));
+    setReservation(initAmount(row.reservation_amount));
+    setAsFee(initAmount(row.as_amount));
     setError(null);
     setEditing(false);
   }
 
-  const toNullableAmount = (v: string): number | null => {
+  const toNum = (v: string): number => {
     const d = v.replace(/[^\d]/g, "");
-    return d === "" ? null : parseInt(d, 10);
+    return d === "" ? 0 : parseInt(d, 10);
   };
 
   async function save() {
@@ -142,10 +153,10 @@ function MyRow({ row, onDone }: { row: MySale; onDone: () => void }) {
       p_class_time: classTime || null,
       p_payment_method: payment,
       p_memo: memo.trim() || null,
-      p_amount: toNullableAmount(amount),
-      p_custom_order_amount: toNullableAmount(customOrder),
-      p_reservation_amount: toNullableAmount(reservation),
-      p_as_amount: toNullableAmount(asFee),
+      p_amount: toNum(amount),
+      p_custom_order_amount: toNum(customOrder),
+      p_reservation_amount: toNum(reservation),
+      p_as_amount: toNum(asFee),
     });
     setBusy(false);
     if (error) return setError(error.message);
@@ -196,14 +207,26 @@ function MyRow({ row, onDone }: { row: MySale; onDone: () => void }) {
           <textarea value={memo} onChange={(e) => setMemo(e.target.value)} rows={2} className="input mt-1" />
         </label>
 
-        {/* 금액 변경(선택) — 비워두면 기존 금액 유지, 화면엔 기존값 표시 안 함 */}
+        {/* 금액 (등록 시 입력값이 채워져 있음, 수정 가능) */}
         <div className="rounded-lg bg-bg p-3">
-          <p className="mb-1 text-xs text-muted">금액은 변경할 때만 입력하세요. 비워두면 그대로 유지됩니다.</p>
+          <p className="mb-2 text-xs text-muted">금액 (₩) — 비워두면 0으로 처리</p>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <input inputMode="numeric" value={amount} onChange={(e) => setAmount(withCommas(e.target.value))} placeholder="클래스 비용" className={amountCls} />
-            <input inputMode="numeric" value={customOrder} onChange={(e) => setCustomOrder(withCommas(e.target.value))} placeholder="주문 제작 비용" className={amountCls} />
-            <input inputMode="numeric" value={reservation} onChange={(e) => setReservation(withCommas(e.target.value))} placeholder="예약 신청 비용" className={amountCls} />
-            <input inputMode="numeric" value={asFee} onChange={(e) => setAsFee(withCommas(e.target.value))} placeholder="A/S 비용" className={amountCls} />
+            <label className="text-xs text-muted">
+              클래스 비용
+              <input inputMode="numeric" value={amount} onChange={(e) => setAmount(withCommas(e.target.value))} className={amountCls} />
+            </label>
+            <label className="text-xs text-muted">
+              주문 제작 비용
+              <input inputMode="numeric" value={customOrder} onChange={(e) => setCustomOrder(withCommas(e.target.value))} className={amountCls} />
+            </label>
+            <label className="text-xs text-muted">
+              예약 신청 비용
+              <input inputMode="numeric" value={reservation} onChange={(e) => setReservation(withCommas(e.target.value))} className={amountCls} />
+            </label>
+            <label className="text-xs text-muted">
+              A/S 비용
+              <input inputMode="numeric" value={asFee} onChange={(e) => setAsFee(withCommas(e.target.value))} className={amountCls} />
+            </label>
           </div>
         </div>
 
@@ -225,7 +248,7 @@ function MyRow({ row, onDone }: { row: MySale; onDone: () => void }) {
           {row.sold_at} · {timeLabel(row.class_time)}
         </div>
         <div className="mt-0.5 truncate text-xs text-muted">
-          {PAYMENT_METHOD_LABEL[row.payment_method]}
+          {PAYMENT_METHOD_LABEL[row.payment_method]} · {formatWon(saleTotal(row))}
           {row.memo ? ` · ${row.memo}` : ""}
         </div>
       </div>
