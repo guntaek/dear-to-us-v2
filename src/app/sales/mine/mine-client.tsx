@@ -22,6 +22,14 @@ function saleTotal(r: MySale): number {
   return r.amount + r.custom_order_amount + r.reservation_amount + r.as_amount;
 }
 
+type StockUsed = {
+  sale_id: string;
+  item_name: string;
+  ring_size: string | null;
+  material: string | null;
+  qty: number;
+};
+
 // 수업 시간대 슬롯 (판매 등록과 동일)
 const CLASS_TIME_SLOTS = [
   "11:00", "12:00", "13:30", "14:30", "15:30", "16:30",
@@ -56,6 +64,7 @@ export default function MineClient() {
   const [from, setFrom] = useState(todayStr());
   const [to, setTo] = useState(todayStr());
   const [rows, setRows] = useState<MySale[]>([]);
+  const [stockBySale, setStockBySale] = useState<Record<string, StockUsed[]>>({});
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -63,10 +72,19 @@ export default function MineClient() {
     setLoading(true);
     setError(null);
     const supabase = createClient();
-    const { data, error } = await supabase.rpc("my_sales", { p_from: from, p_to: to });
+    const [salesRes, stockRes] = await Promise.all([
+      supabase.rpc("my_sales", { p_from: from, p_to: to }),
+      supabase.rpc("my_sales_stock", { p_from: from, p_to: to }),
+    ]);
     setLoading(false);
-    if (error) return setError(error.message);
-    setRows((data as MySale[]) ?? []);
+    if (salesRes.error) return setError(salesRes.error.message);
+    setRows((salesRes.data as MySale[]) ?? []);
+
+    const map: Record<string, StockUsed[]> = {};
+    for (const s of (stockRes.data as StockUsed[]) ?? []) {
+      (map[s.sale_id] ??= []).push(s);
+    }
+    setStockBySale(map);
   }, [from, to]);
 
   useEffect(() => {
@@ -100,7 +118,7 @@ export default function MineClient() {
           </p>
         )}
         {rows.map((r) => (
-          <MyRow key={r.id} row={r} onDone={load} />
+          <MyRow key={r.id} row={r} stock={stockBySale[r.id] ?? []} onDone={load} />
         ))}
       </section>
 
@@ -109,7 +127,7 @@ export default function MineClient() {
   );
 }
 
-function MyRow({ row, onDone }: { row: MySale; onDone: () => void }) {
+function MyRow({ row, stock, onDone }: { row: MySale; stock: StockUsed[]; onDone: () => void }) {
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -251,6 +269,14 @@ function MyRow({ row, onDone }: { row: MySale; onDone: () => void }) {
           {PAYMENT_METHOD_LABEL[row.payment_method]} · {formatWon(saleTotal(row))}
           {row.memo ? ` · ${row.memo}` : ""}
         </div>
+        {stock.length > 0 && (
+          <div className="mt-1 text-xs text-accent">
+            사용 재고:{" "}
+            {stock
+              .map((s) => `${s.item_name}${s.ring_size ? ` ${s.ring_size}` : ""} ×${s.qty}`)
+              .join(", ")}
+          </div>
+        )}
       </div>
       <div className="flex shrink-0 gap-2">
         <button onClick={() => setEditing(true)} className="btn-ghost px-3 py-1.5">수정</button>

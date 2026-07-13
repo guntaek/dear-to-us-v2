@@ -124,6 +124,16 @@ export type Database = {
           created_at: string;
         }[];
       };
+      my_sales_stock: {
+        Args: { p_from?: string; p_to?: string };
+        Returns: {
+          sale_id: string;
+          item_name: string;
+          ring_size: string | null;
+          material: string | null;
+          qty: number;
+        }[];
+      };
       delete_my_sale: {
         Args: { p_sale_id: string };
         Returns: undefined;
