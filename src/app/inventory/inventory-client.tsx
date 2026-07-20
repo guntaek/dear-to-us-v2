@@ -297,17 +297,15 @@ function Row({
               {busy ? "적용 중…" : "적용"}
             </button>
           </div>
-          {isAdmin && (
-            <div className="flex justify-end">
-              <button
-                onClick={removeItem}
-                disabled={busy}
-                className="text-xs text-danger hover:brightness-90 disabled:opacity-50"
-              >
-                이 재고 항목 삭제
-              </button>
-            </div>
-          )}
+          <div className="flex justify-end">
+            <button
+              onClick={removeItem}
+              disabled={busy}
+              className="text-xs text-danger hover:brightness-90 disabled:opacity-50"
+            >
+              이 재고 항목 삭제
+            </button>
+          </div>
           {error && <p className="text-sm text-danger">{error}</p>}
         </div>
       )}
