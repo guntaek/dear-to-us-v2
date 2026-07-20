@@ -14,20 +14,54 @@ type Props = {
 const inputCls =
   "input";
 
+type SortKey = "name" | "qtyAsc" | "qtyDesc" | "low";
+
+// 사이즈 문자열("12-13호")에서 앞 숫자 추출해 자연 정렬
+function sizeNum(s: string | null): number {
+  if (!s) return Number.MAX_SAFE_INTEGER;
+  const m = s.match(/\d+/);
+  return m ? parseInt(m[0], 10) : Number.MAX_SAFE_INTEGER;
+}
+function byName(a: InventoryItem, b: InventoryItem): number {
+  return (
+    a.item_name.localeCompare(b.item_name, "ko") ||
+    sizeNum(a.ring_size) - sizeNum(b.ring_size)
+  );
+}
+function sortItems(items: InventoryItem[], key: SortKey): InventoryItem[] {
+  const arr = [...items];
+  switch (key) {
+    case "qtyAsc":
+      return arr.sort((a, b) => a.quantity - b.quantity || byName(a, b));
+    case "qtyDesc":
+      return arr.sort((a, b) => b.quantity - a.quantity || byName(a, b));
+    case "low":
+      return arr.sort((a, b) => {
+        const la = a.quantity <= a.low_stock_threshold ? 0 : 1;
+        const lb = b.quantity <= b.low_stock_threshold ? 0 : 1;
+        return la - lb || a.quantity - b.quantity || byName(a, b);
+      });
+    default:
+      return arr.sort(byName);
+  }
+}
+
 export default function InventoryClient({ isAdmin, items, branches }: Props) {
   const router = useRouter();
   const [branchFilter, setBranchFilter] = useState("");
+  const [sortKey, setSortKey] = useState<SortKey>("name");
 
   const branchName = useMemo(() => {
     const m = new Map(branches.map((b) => [b.id, b.name]));
     return (id: string) => m.get(id) ?? "—";
   }, [branches]);
 
-  // 관리자는 지점 필터 적용, 직원은 원래 자기 지점만 옴
-  const shown = useMemo(
-    () => (isAdmin && branchFilter ? items.filter((i) => i.branch_id === branchFilter) : items),
-    [isAdmin, branchFilter, items],
-  );
+  // 관리자는 지점 필터 적용, 직원은 원래 자기 지점만 옴 → 이후 정렬
+  const shown = useMemo(() => {
+    const filtered =
+      isAdmin && branchFilter ? items.filter((i) => i.branch_id === branchFilter) : items;
+    return sortItems(filtered, sortKey);
+  }, [isAdmin, branchFilter, items, sortKey]);
 
   return (
     <div className="space-y-6">
@@ -53,7 +87,20 @@ export default function InventoryClient({ isAdmin, items, branches }: Props) {
       )}
 
       <section className="space-y-2">
-        <h2 className="text-sm font-medium text-muted">재고 목록 ({shown.length})</h2>
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-sm font-medium text-muted">재고 목록 ({shown.length})</h2>
+          <select
+            value={sortKey}
+            onChange={(e) => setSortKey(e.target.value as SortKey)}
+            className="rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs text-ink outline-none focus:border-accent"
+            aria-label="정렬"
+          >
+            <option value="name">품목명순</option>
+            <option value="qtyAsc">재고 적은 순</option>
+            <option value="qtyDesc">재고 많은 순</option>
+            <option value="low">소진 임박 우선</option>
+          </select>
+        </div>
         {shown.length === 0 && (
           <p className="rounded-lg border border-dashed border-line p-6 text-center text-sm text-muted">
             {isAdmin && branchFilter ? "이 지점에 등록된 재고가 없습니다." : "등록된 재고가 없습니다. 위에서 추가하세요."}
